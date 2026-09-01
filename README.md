@@ -1,5 +1,9 @@
 # PPT Photo Corrector
 
+[![tests](https://github.com/tolshao/ppt-photo-corrector/actions/workflows/tests.yml/badge.svg)](https://github.com/tolshao/ppt-photo-corrector/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 将侧面拍摄的投影/PPT 照片自动矫正为正视图，并抑制投影仪刷新与手机滚动快门共同造成的水平明暗、偏色条纹。
 
 > 本项目只在本地处理图片，不上传照片或调用在线服务。
