@@ -257,6 +257,52 @@ def output_name(source: Path) -> str:
     return f"{source.stem}_corrected.jpg"
 
 
+def parse_aspect(value: str) -> tuple[float | None, float]:
+    """Return output aspect and the ratio used to guide automatic detection."""
+    if value.lower() == "auto":
+        return None, 16 / 9
+    try:
+        left, right = value.split(":", 1)
+        aspect = float(left) / float(right)
+        if aspect <= 0:
+            raise ValueError
+        return aspect, aspect
+    except (ValueError, ZeroDivisionError) as error:
+        raise ValueError("宽高比应为 16:9 这样的比例，或 auto") from error
+
+
+def process_image_file(
+    source: Path,
+    output_dir: Path,
+    *,
+    aspect_value: str = "16:9",
+    flicker_strength: float = 1.05,
+    band_sigma: float = 14.0,
+    debug: bool = False,
+    corners: np.ndarray | None = None,
+) -> tuple[Path, Path | None, np.ndarray]:
+    """Process one image and return output, optional debug path, and corners."""
+    source = Path(source)
+    output_dir = Path(output_dir)
+    aspect, detect_ratio = parse_aspect(aspect_value)
+    image = read_image(source)
+    detected = corners if corners is not None else detect_slide_corners(image, detect_ratio)
+    warped = rectify(image, detected, aspect)
+    corrected = suppress_horizontal_banding(warped, flicker_strength, band_sigma)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    destination = output_dir / output_name(source)
+    if not cv2.imwrite(str(destination), corrected, [cv2.IMWRITE_JPEG_QUALITY, 95]):
+        raise RuntimeError(f"写入失败：{destination}")
+
+    debug_path: Path | None = None
+    if debug:
+        debug_path = output_dir / f"{source.stem}_corners.jpg"
+        if not cv2.imwrite(str(debug_path), draw_debug(image, detected), [cv2.IMWRITE_JPEG_QUALITY, 90]):
+            raise RuntimeError(f"写入失败：{debug_path}")
+    return destination, debug_path, detected
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="批量矫正侧拍 PPT 的透视畸变和投影频闪条纹")
     parser.add_argument("inputs", nargs="*", type=Path, help="输入图片；省略时处理当前目录全部图片")
@@ -268,18 +314,10 @@ def main() -> int:
     parser.add_argument("--debug", action="store_true", help="保存检测四角标注图")
     args = parser.parse_args()
 
-    if args.aspect.lower() == "auto":
-        aspect = None
-        detect_ratio = 16 / 9
-    else:
-        try:
-            left, right = args.aspect.split(":", 1)
-            aspect = float(left) / float(right)
-            if aspect <= 0:
-                raise ValueError
-            detect_ratio = aspect
-        except (ValueError, ZeroDivisionError):
-            parser.error("--aspect 应为 16:9 这样的比例，或 auto")
+    try:
+        parse_aspect(args.aspect)
+    except ValueError as error:
+        parser.error(str(error))
 
     inputs = args.inputs
     if not inputs:
@@ -290,20 +328,18 @@ def main() -> int:
     if not inputs:
         parser.error("当前目录没有找到支持的图片")
 
-    args.output_dir.mkdir(parents=True, exist_ok=True)
     failures = 0
     for source in inputs:
         try:
-            image = read_image(source)
-            corners = args.corners if args.corners is not None else detect_slide_corners(image, detect_ratio)
-            warped = rectify(image, corners, aspect)
-            corrected = suppress_horizontal_banding(warped, args.flicker_strength, args.band_sigma)
-            destination = args.output_dir / output_name(source)
-            if not cv2.imwrite(str(destination), corrected, [cv2.IMWRITE_JPEG_QUALITY, 95]):
-                raise RuntimeError(f"写入失败：{destination}")
-            if args.debug:
-                debug_path = args.output_dir / f"{source.stem}_corners.jpg"
-                cv2.imwrite(str(debug_path), draw_debug(image, corners), [cv2.IMWRITE_JPEG_QUALITY, 90])
+            destination, _, corners = process_image_file(
+                source,
+                args.output_dir,
+                aspect_value=args.aspect,
+                flicker_strength=args.flicker_strength,
+                band_sigma=args.band_sigma,
+                debug=args.debug,
+                corners=args.corners,
+            )
             coords = "; ".join(f"({x:.0f},{y:.0f})" for x, y in order_corners(corners))
             print(f"OK  {source.name} -> {destination}  corners: {coords}")
         except Exception as error:  # Continue processing the remaining batch.

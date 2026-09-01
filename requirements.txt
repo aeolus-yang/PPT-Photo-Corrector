@@ -1,4 +1,4 @@
 numpy>=1.24
 opencv-python>=4.8
-# Optional direct HEIC decoder; ImageMagick is used as a fallback:
-# pillow-heif>=0.16
+tkinterdnd2>=0.4.3
+pillow-heif>=0.16

@@ -50,6 +50,26 @@ python3 -m pip install pillow-heif
 
 ## 快速开始
 
+### 图形界面
+
+安装依赖后启动：
+
+```bash
+python3 ppt_photo_corrector_gui.py
+```
+
+可以直接把一张或多张图片拖入窗口，也可以点击“选择图片”。点击“开始处理”后，程序会在第一张图片所在目录自动新建 `corrected/` 文件夹，并把这一批结果写入其中。界面提供：
+
+- 16:9、4:3 和自动比例
+- `0` 到 `1.5` 的去频闪强度
+- 可选的角点检查图
+- 进度和单张失败提示
+- 完成后直接打开输出文件夹
+
+拖拽由 TkinterDnD 提供，支持 Windows 与 macOS；即使拖拽组件加载失败，文件选择按钮仍可使用。
+
+### 命令行
+
 处理当前文件夹中的全部支持图片：
 
 ```bash
@@ -126,6 +146,25 @@ python3 -m unittest discover -s tests -v
 python3 -m py_compile ppt_photo_corrector.py
 ```
 
+## 桌面版下载与构建
+
+无需安装 Python 的桌面版本发布在 [GitHub Releases](https://github.com/tolshao/ppt-photo-corrector/releases)：
+
+- Windows x64：解压后运行 `PPT-Photo-Corrector.exe`
+- macOS Apple Silicon：适用于 M1/M2/M3/M4/M5 等芯片
+- macOS Intel：适用于 Intel Mac
+
+macOS 应用目前没有 Apple 开发者签名。首次启动若被 Gatekeeper 阻止，请在 Finder 中右键应用并选择“打开”，或前往“系统设置 → 隐私与安全性”确认打开。
+
+发布构建由 [`.github/workflows/release.yml`](.github/workflows/release.yml) 完成。PyInstaller 不能跨平台编译，因此工作流分别在 Windows、macOS ARM 和 macOS Intel runner 上原生构建。创建版本 Release：
+
+```bash
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+TkinterDnD 的原生库通过 `packaging/hook-tkinterdnd2.py` 一并打包。
+
 欢迎通过 Issue 报告无法识别的构图；请优先提供经过脱敏或合成的图片。
 
 ## 作为 AI Skill 使用
@@ -160,3 +199,5 @@ git clone https://github.com/tolshao/ppt-photo-corrector.git \
 ## 许可证
 
 本项目采用 [MIT License](LICENSE)，可供个人、团队和 AI 工作流使用、修改与分发。
+
+版本变化见 [CHANGELOG.md](CHANGELOG.md)。

@@ -3,10 +3,17 @@ import unittest
 import cv2
 import numpy as np
 
-from ppt_photo_corrector import order_corners, rectify, suppress_horizontal_banding
+from ppt_photo_corrector import order_corners, parse_aspect, rectify, suppress_horizontal_banding
+from ppt_photo_corrector_gui import normalize_image_paths, output_directory_for
 
 
 class GeometryTests(unittest.TestCase):
+    def test_parse_aspect(self) -> None:
+        self.assertEqual(parse_aspect("16:9"), (16 / 9, 16 / 9))
+        self.assertEqual(parse_aspect("auto"), (None, 16 / 9))
+        with self.assertRaises(ValueError):
+            parse_aspect("wide")
+
     def test_order_corners(self) -> None:
         shuffled = np.float32([[90, 80], [10, 10], [15, 90], [100, 20]])
         ordered = order_corners(shuffled)
@@ -36,6 +43,21 @@ class BandingTests(unittest.TestCase):
         banded = np.clip(base + np.sin(2 * np.pi * y / 18) * color_amplitude, 0, 255).astype(np.uint8)
         corrected = suppress_horizontal_banding(banded, strength=1.0, sigma=14)
         self.assertLess(self.band_metric(corrected), self.band_metric(banded) * 0.25)
+
+
+class GuiHelperTests(unittest.TestCase):
+    def test_normalize_paths_and_output_directory(self) -> None:
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as directory:
+            root = __import__("pathlib").Path(directory)
+            image = root / "slide.JPG"
+            image.touch()
+            ignored = root / "notes.txt"
+            ignored.touch()
+            paths = normalize_image_paths([image, image, ignored])
+            self.assertEqual(paths, [image.resolve()])
+            self.assertEqual(output_directory_for(paths), root.resolve() / "corrected")
 
 
 if __name__ == "__main__":

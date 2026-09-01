@@ -7,6 +7,8 @@ description: Correct perspective distortion and horizontal projector or rolling-
 
 Use the bundled `ppt_photo_corrector.py` for deterministic local processing. It detects the projected slide, rectifies perspective, and estimates an x-varying horizontal RGB banding field. Processing stays local and writes new files rather than overwriting inputs.
 
+The repository also includes `ppt_photo_corrector_gui.py` for human-operated Windows and macOS drag-and-drop use. Agents should use the CLI directly because it is deterministic and does not require GUI interaction.
+
 ## Run
 
 Resolve the script beside this `SKILL.md` and pass explicit input paths when the user identified particular files:
