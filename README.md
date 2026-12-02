@@ -8,6 +8,19 @@
 
 > 本项目只在本地处理图片，不上传照片或调用在线服务。
 
+## 视频会议照片与无损 PDF
+
+在仓库根目录安装依赖后，按需要选择命令：
+
+```bash
+python meeting_slide.py preview photo.jpg corners.png
+python meeting_slide.py export photo.jpg slide.jpg --aspect 16:9
+python meeting_slide.py pdf corrected_jpg slides.pdf
+python meeting_slide.py pdf original_photos corrected_slides.pdf --rectify --aspect 16:9
+```
+
+校正时先核对预览中的四角。已有 JPG 时使用第三条命令，JPEG 原始数据直接嵌入 PDF。第四条命令从原照直接生成 PDF，透视校正后的像素采用无损压缩。目录按文件名升序排列，每图一页。
+
 ## 功能
 
 - 自动检测投影区域的四个角点并进行透视变换
@@ -184,7 +197,7 @@ AI 读取 [`SKILL.md`](SKILL.md) 后，会调用与人工 CLI 相同的脚本，
 发布到 GitHub 后，可将整个仓库安装到 Codex skills 目录：
 
 ```bash
-git clone https://github.com/tolshao/ppt-photo-corrector.git \
+git clone https://github.com/aeolus-yang/PPT-Photo-Corrector.git \
   ~/.codex/skills/ppt-photo-corrector
 ```
 

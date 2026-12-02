@@ -152,7 +152,7 @@ def detect_slide_corners(image: np.ndarray, target_ratio: float = 16 / 9) -> np.
         if lines is not None:
             top_line = np.cross(np.append(quad[0], 1), np.append(quad[1], 1))
             bottom_line = np.cross(np.append(quad[3], 1), np.append(quad[2], 1))
-            for x1, y1, x2, y2 in lines[:, 0]:
+            for x1, y1, x2, y2 in lines.reshape(-1, 4):
                 dx, dy = x2 - x1, y2 - y1
                 length = float(np.hypot(dx, dy))
                 # A photographed screen side remains close to vertical. A tight
